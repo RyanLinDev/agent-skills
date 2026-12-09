@@ -1,0 +1,27 @@
+# agent-skills
+
+私人 Agent Skills 仓库（Magpie / Codex 共用）。
+
+## 目录约定
+
+```
+skills/<skill-name>/
+  SKILL.md            # 必需，frontmatter: name / description
+  references/*.md     # 可选，按需加载的参考文件
+  icon.png            # 可选，技能图标（部分客户端读取）
+```
+
+## 已有技能
+
+| 技能 | 说明 |
+| --- | --- |
+| `brand-design-systems` | 11 套实测网页设计系统（Vercel / Apple / Linear / Figma / Ramp / Mercury / Wise / OpenAI / Stripe / Notion / Airbnb），按风格契约产出页面 |
+
+## 安装
+
+- Magpie：资源库 → 发现 → 从 GitHub 安装，填 `RyanLinDev/agent-skills` 与 `skills/<name>`
+- Codex：把 `skills/<name>` 复制或链接到 `~/.codex/skills/`
+
+## 说明
+
+本仓库为私有仓库，仅存放自用技能；不包含任何第三方品牌素材，参考文件为公开站点的测量记录。
