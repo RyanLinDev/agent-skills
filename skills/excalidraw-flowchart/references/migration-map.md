@@ -1,37 +1,27 @@
-# 旧图迁移
+# Migrating an existing diagram
 
-以 `有感方波.md` 为基线（1351 元素、22 frame、46 种描边色、27 种底色、25 种字号）。迁移分两步：先换色，再修结构。
+Use this when a diagram already exists in light theme, or when it drifted. The reference audit behind this spec found: 1,351 elements, 22 frames, 46 stroke colors, 27 fills, 25 font sizes, 170 single-character texts, 14 nested frames, 69 unbound arrows, 127 elements outside any frame.
 
-## 现状偏差
+Work in this order: colors → merged text → frame assignment → arrow bindings → sizes and widths → lint → visual pass. Run the linter after every step; the violation count should fall monotonically.
 
-| 项 | 现状 | 目标 |
+## Colors
+
+### Stroke and text
+
+| Old | New | Note |
 | --- | --- | --- |
-| 描边色 | 46 种 | 8 组 |
-| 底色 | 27 种（含 6 处深色卡片） | 8 组 + transparent |
-| 字号 | 25 种，26 个非整数（11.98、19.97…） | 6 档整数 |
-| 单字文本 | 170 个（占文本 30%） | 0 |
-| frame 嵌套 | 14 对（6780×5300 的大 frame 套 10 个） | 0（硬件区允许 1 层） |
-| 箭头未全绑定 | 69 条 | 0 |
-| 无 frame 归属 | 127 个元素 | 0 |
+| `#1e1e1e` `#000000` `#111111` | `#e6e6e6` (text) / `#2e2e2e` (border) | split by element type |
+| `#bbb` `#a0a0a0` `#374151` `#343a40` | `#9a9a9a` | secondary text |
+| `#2f9e44` `#22c55e` `#86efac` `#bbf7d0` `#047857` | `#37b24d` | green |
+| `#e03131` `#c2255c` `#b30505` `#991b1b` `#ef4444` `#fca5a5` `#8f3131` | `#e03131` | red |
+| `#1971c2` `#4a9eed` `#93c5fd` `#bfdbfe` `#3b82f6` `#2489ca` `#1070b3` `#0877b9` `#3c99d4` `#1387b9` `#1e3a5f` | `#1971c2` | blue |
+| `#6741d9` `#9775fa` `#a5b4fc` `#4c1d95` `#4c6ef5` | `#7048e8` | purple |
+| `#f08c00` `#f59e0b` `#fbbf24` `#c2410c` `#b45309` `#fed7aa` `#fef3c7` | `#f08c00` | yellow |
+| `#0c8599` `#06b6d4` `#99e9f2` | `#0c8599` | teal |
 
-## 颜色映射
+### Fills
 
-### 描边 / 文字
-
-| 原值 | 新值 | 说明 |
-| --- | --- | --- |
-| `#1e1e1e` `#000000` `#111111` | `#e6e6e6`（文字）/ `#2e2e2e`（边框） | 按元素类型分流 |
-| `#bbb` `#a0a0a0` `#374151` `#343a40` | `#9a9a9a` | 次级说明 |
-| `#2f9e44` `#22c55e` `#86efac` `#bbf7d0` `#047857` | `#37b24d` | 绿 |
-| `#e03131` `#c2255c` `#b30505` `#991b1b` `#ef4444` `#fca5a5` `#8f3131` | `#e03131` | 红 |
-| `#1971c2` `#4a9eed` `#93c5fd` `#bfdbfe` `#3b82f6` `#2489ca` `#1070b3` `#0877b9` `#3c99d4` `#1387b9` `#1e3a5f` | `#1971c2` | 蓝 |
-| `#6741d9` `#9775fa` `#a5b4fc` `#4c1d95` `#4c6ef5` | `#7048e8` | 紫 |
-| `#f08c00` `#f59e0b` `#fbbf24` `#c2410c` `#b45309` `#fed7aa` `#fef3c7` | `#f08c00` | 黄 |
-| `#0c8599` `#06b6d4` `#99e9f2` | `#0c8599` | 青 |
-
-### 填充
-
-| 原值 | 新值 |
+| Old | New |
 | --- | --- |
 | `#b2f2bb` | `#12291a` |
 | `#ffc9c9` | `#2b1414` |
@@ -40,23 +30,17 @@
 | `#ff8787` | `#2e1616` |
 | `#ffec99` | `#2b2410` |
 | `#0c8599` | `#0c2b2e` |
-| `#252538` `#1e1e1e` `#1e1e2e` `#2d1b69` 等深色卡片 | `#1a1a1a` |
+| dark cards such as `#252538` `#1e1e1e` `#1e1e2e` `#2d1b69` | `#1a1a1a` |
 | `#ffffff` | `transparent` |
 
-文字元素只改 `strokeColor`，`backgroundColor` 一律 `transparent`。
+Text elements: change only `strokeColor`, set `backgroundColor` to `transparent`.
 
-## 结构整改
+## Structure
 
-1. **合并单字**：同一容器内相邻的单字文本，按原顺序合并成一个 text，`containerId` 指回容器，删除多余元素。合并前先看 `x` 排序，避免把两行拼成一行。
-2. **拆大 frame**：6780×5300 的 `运行时状态机` 只保留为分区容器，把已独立成 frame 的子区移出去，父 frame 缩到只剩自己的内容。
-3. **补绑定**：69 条未全绑定的箭头，按几何最近原则找起止容器，写入 `startBinding` / `endBinding`，同时在容器 `boundElements` 登记。
-4. **归 frame**：127 个无 `frameId` 的元素按坐标归入所在分区；确实跨区的，放进独立 `图示` 或 `说明` frame。
-5. **收字号**：就近吸附到 12/16/20/28/36/60；11.98→12，19.97→20，28.99→28，58.79→60。
-6. **收线宽**：0.5→1，3→4，其余就近吸附到 1/2/4/8。
-7. **文本粗糙度**：`roughness` 为 1 的 103 个文本全部改 0（文本的 roughness 无视觉效果，只会让 lint 报错）。
-
-## 顺序
-
-换色 → 合并单字 → 归 frame → 补绑定 → 收字号线宽 → 跑 lint → 渲染看一遍。
-
-每步之后都跑 `scripts/lint_excalidraw.py`，看违规数是否单调下降；不要一次改完再查。
+1. **Merge characters.** Adjacent single-character texts inside one container become one text, in x order, bound to that container. Check the order first so two lines do not collapse into one.
+2. **Flatten frames.** A container frame that swallows other frames keeps only its own content; move the children out and shrink it.
+3. **Bind arrows.** For each unbound arrow, pick the nearest start and end container by geometry, write `startBinding` / `endBinding`, and register the arrow in both containers' `boundElements`.
+4. **Assign frames.** Elements without `frameId` go to the frame they sit in; genuinely cross-cutting notes get a `Legend` or `Notes` frame.
+5. **Snap type sizes.** 11.98→12, 19.97→20, 28.99→28, 58.79→60; drop anything outside 12/16/20/28/36/60.
+6. **Snap widths.** 0.5→1, 3→4; otherwise nearest of 1/2/4/8.
+7. **Text roughness.** Set `roughness: 0` on every text element; roughness has no visual effect on text and only adds lint noise.

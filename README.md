@@ -18,7 +18,7 @@ skills/<skill-name>/
 | 技能 | 说明 |
 | --- | --- |
 | `brand-design-systems` | 11 套实测网页设计系统（Vercel / Apple / Linear / Figma / Ramp / Mercury / Wise / OpenAI / Stripe / Notion / Airbnb），按风格契约产出页面 |
-| `excalidraw-flowchart` | 深色 Excalidraw 流程图规范：8 组语义色、frame 分区、字号与线宽档位，附 `lint_excalidraw.py` 校验脚本与骨架模板 |
+| `excalidraw-flowchart` | 通用深色 Excalidraw 流程图规范（状态机 / 流水线 / 系统框图）：8 组语义色、frame 分区、字号与线宽档位，附 `lint_excalidraw.py` 校验脚本与骨架模板 |
 
 ## 安装
 

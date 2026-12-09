@@ -1,43 +1,41 @@
-# 深色语义色板
+# Dark palette
 
-画布 `#121212`。色相沿用原图（绿＝状态、红＝中断、蓝＝配置、紫＝变量、橙红＝运算、黄＝提示、青＝数据），只换深色变体。
+Canvas `#121212`. Eight semantic groups, one per role. A node always uses a fill, stroke, and text color from the same group.
 
-## 色板
-
-| 语义 | fill | stroke | text | 文字对比度 |
+| Role | fill | stroke | text | Text contrast |
 | --- | --- | --- | --- | --- |
-| 中性 | `#1a1a1a` | `#2e2e2e` | `#e6e6e6` | 13.94 |
-| 状态·阶段 | `#12291a` | `#37b24d` | `#b2f2bb` | 12.01 |
-| 中断·停机 | `#2b1414` | `#e03131` | `#ffc9c9` | 11.91 |
-| 配置·入口 | `#101f33` | `#1971c2` | `#a5d8ff` | 10.95 |
-| 变量·计数 | `#1e1633` | `#7048e8` | `#d0bfff` | 10.33 |
-| 运算·PID | `#2e1616` | `#ff6b6b` | `#ffc9c9` | 11.63 |
-| 提示·注意 | `#2b2410` | `#f08c00` | `#ffec99` | 13.00 |
-| 数据·结果 | `#0c2b2e` | `#0c8599` | `#99e9f2` | 10.92 |
+| Neutral | `#1a1a1a` | `#2e2e2e` | `#e6e6e6` | 13.94 |
+| State / success | `#12291a` | `#37b24d` | `#b2f2bb` | 12.01 |
+| Stop / error | `#2b1414` | `#e03131` | `#ffc9c9` | 11.91 |
+| Input / config | `#101f33` | `#1971c2` | `#a5d8ff` | 10.95 |
+| Variable / counter | `#1e1633` | `#7048e8` | `#d0bfff` | 10.33 |
+| Compute / transform | `#2e1616` | `#ff6b6b` | `#ffc9c9` | 11.63 |
+| Note / warning | `#2b2410` | `#f08c00` | `#ffec99` | 13.00 |
+| Data / result | `#0c2b2e` | `#0c8599` | `#99e9f2` | 10.92 |
 
-描边在 `#121212` 上的对比度 3.37–7.54，只作边框与箭头，不承担文字。
+Strokes sit at 3.37–7.54 against `#121212`: enough for borders and arrows, never for text.
 
-## 什么时候用哪个
+## When to use which
 
-- **状态·阶段**：状态机枚举、阶段常量、模式位，如 `NONE_STAGE`、`PCHG_STAGE`、`ANGLE_COMP_MODE`。
-- **中断·停机**：ISR 入口、关断动作，如 `ADC_IRQHandler`、`SetPWM_Output(PWM_STOP)`。
-- **配置·入口**：外设初始化、寄存器配置、阶段入口函数，如 `A16C4T2_Config`、`OCP_Ctrl`、`EnterPreChargeStage`。
-- **变量·计数**：计数器自增、标志位赋值、状态变量写入，如 `g_Cnt1ms++`、`g_Stage = PCHG_STAGE`。
-- **运算·PID**：算术、查表、PID 计算、比较运算，如 `开环`、`根据目标转速计算对应的CCR`、`TempCMP`。
-- **提示·注意**：前提条件、时序要求、易错点，如 `写入除数后触发计算`。
-- **数据·结果**：函数返回值、数据快照、电流环输出，如 `g_PID_Data`、`g_SetIBus`。
-- **中性**：普通语句、未分类节点、容器默认态。
+- **State / success**: states, stages, mode bits, completed transitions.
+- **Stop / error**: faults, aborts, error exits, interrupt entry points.
+- **Input / config**: initialization, register or parameter setup, entry functions.
+- **Variable / counter**: assignment, increment, flags, state variables being written.
+- **Compute / transform**: arithmetic, lookup, control math, comparisons that produce a value.
+- **Note / warning**: preconditions, timing requirements, easy-to-miss constraints.
+- **Data / result**: return values, snapshots, outputs, payloads.
+- **Neutral**: ordinary statements, unclassified nodes, container defaults.
 
-## 规则
+## Rules
 
-- 填充只做底色，语义靠 stroke + text 表达；同一节点三者必须同组，不许跨组混搭。
-- 箭头与线可以用中性墨色：主链 `#e6e6e6`，次要 `#9a9a9a`；它们不算新增语义色。
-- 文本元素只设 `strokeColor`（即字色），不设 `backgroundColor`。
-- 一个 viewport 里高饱和色不超过两种，主链用中性色 + 一种语义色。
-- 新增语义时先加进本表，再改 `scripts/lint_excalidraw.py` 的白名单，否则 lint 会拦下。
+- Fill is background only; semantics live in stroke + text. Never mix groups within one node.
+- Arrows and lines may use neutral ink: `#e6e6e6` for the main chain, `#9a9a9a` for secondary. These are not new semantic colors.
+- Text elements set `strokeColor` (the glyph color) and leave `backgroundColor` transparent.
+- Keep at most two saturated groups visible per viewport; the main chain stays neutral plus one semantic.
+- To add a role, extend this table and the whitelist in `scripts/lint_excalidraw.py` in the same change.
 
-## 不允许
+## Not allowed
 
-- 渐变、发光、阴影。
-- 用红色表示普通流程，或用绿色表示异常。
-- 同一色相出现两个近似值（例如 `#e03131` 与 `#ef4444` 并存）。
+- Gradients, glows, shadows.
+- Red for ordinary flow, green for failures.
+- Two near-duplicate values of one hue (for example `#e03131` next to `#ef4444`).

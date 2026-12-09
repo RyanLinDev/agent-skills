@@ -4,7 +4,7 @@
   "source": "https://excalidraw.com",
   "elements": [
     {
-      "id": "frame_pid",
+      "id": "frame_process",
       "type": "frame",
       "x": 0,
       "y": 0,
@@ -29,7 +29,7 @@
       "updated": 1,
       "link": null,
       "locked": false,
-      "name": "PID"
+      "name": "Process"
     },
     {
       "id": "frame_legend",
@@ -57,7 +57,7 @@
       "updated": 1,
       "link": null,
       "locked": false,
-      "name": "图示"
+      "name": "Legend"
     },
     {
       "id": "legend_chip_0",
@@ -114,13 +114,13 @@
       "updated": 1,
       "link": null,
       "locked": false,
-      "text": "数据",
+      "text": "Data",
       "fontSize": 12,
       "fontFamily": 4,
       "textAlign": "left",
       "verticalAlign": "middle",
       "containerId": null,
-      "originalText": "数据",
+      "originalText": "Data",
       "lineHeight": 1.25,
       "autoResize": true
     },
@@ -132,8 +132,8 @@
       "width": 40,
       "height": 24,
       "angle": 0,
-      "strokeColor": "#f08c00",
-      "backgroundColor": "#2b2410",
+      "strokeColor": "#2e2e2e",
+      "backgroundColor": "#1a1a1a",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
@@ -179,13 +179,13 @@
       "updated": 1,
       "link": null,
       "locked": false,
-      "text": "判断",
+      "text": "Decision",
       "fontSize": 12,
       "fontFamily": 4,
       "textAlign": "left",
       "verticalAlign": "middle",
       "containerId": null,
-      "originalText": "判断",
+      "originalText": "Decision",
       "lineHeight": 1.25,
       "autoResize": true
     },
@@ -244,18 +244,18 @@
       "updated": 1,
       "link": null,
       "locked": false,
-      "text": "运算",
+      "text": "Compute",
       "fontSize": 12,
       "fontFamily": 4,
       "textAlign": "left",
       "verticalAlign": "middle",
       "containerId": null,
-      "originalText": "运算",
+      "originalText": "Compute",
       "lineHeight": 1.25,
       "autoResize": true
     },
     {
-      "id": "node_read_adc",
+      "id": "node_read",
       "type": "rectangle",
       "x": 100,
       "y": 120,
@@ -270,7 +270,7 @@
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": {
         "type": 3
       },
@@ -281,7 +281,7 @@
       "boundElements": [
         {
           "type": "text",
-          "id": "text_read_adc"
+          "id": "text_read"
         },
         {
           "type": "arrow",
@@ -293,7 +293,7 @@
       "locked": false
     },
     {
-      "id": "text_read_adc",
+      "id": "text_read",
       "type": "text",
       "x": 110,
       "y": 137,
@@ -308,7 +308,7 @@
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": null,
       "seed": 75955,
       "version": 1,
@@ -318,33 +318,33 @@
       "updated": 1,
       "link": null,
       "locked": false,
-      "text": "读 ADC 采样",
+      "text": "Read input",
       "fontSize": 20,
       "fontFamily": 4,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "node_read_adc",
-      "originalText": "读 ADC 采样",
+      "containerId": "node_read",
+      "originalText": "Read input",
       "lineHeight": 1.25,
       "autoResize": true
     },
     {
-      "id": "dec_threshold",
+      "id": "dec_range",
       "type": "diamond",
       "x": 110,
       "y": 250,
       "width": 200,
       "height": 110,
       "angle": 0,
-      "strokeColor": "#f08c00",
-      "backgroundColor": "#2b2410",
+      "strokeColor": "#2e2e2e",
+      "backgroundColor": "#1a1a1a",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": {
         "type": 2
       },
@@ -355,7 +355,7 @@
       "boundElements": [
         {
           "type": "text",
-          "id": "text_threshold"
+          "id": "text_range"
         },
         {
           "type": "arrow",
@@ -363,7 +363,7 @@
         },
         {
           "type": "arrow",
-          "id": "arrow_dec_to_pid"
+          "id": "arrow_dec_to_adjust"
         },
         {
           "type": "arrow",
@@ -375,14 +375,14 @@
       "locked": false
     },
     {
-      "id": "text_threshold",
+      "id": "text_range",
       "type": "text",
       "x": 130,
       "y": 292,
       "width": 160,
       "height": 26,
       "angle": 0,
-      "strokeColor": "#ffec99",
+      "strokeColor": "#e6e6e6",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -390,7 +390,7 @@
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": null,
       "seed": 383453,
       "version": 1,
@@ -400,18 +400,18 @@
       "updated": 1,
       "link": null,
       "locked": false,
-      "text": "偏差 > 阈值？",
+      "text": "Within range?",
       "fontSize": 20,
       "fontFamily": 4,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "dec_threshold",
-      "originalText": "偏差 > 阈值？",
+      "containerId": "dec_range",
+      "originalText": "Within range?",
       "lineHeight": 1.25,
       "autoResize": true
     },
     {
-      "id": "node_pid_out",
+      "id": "node_adjust",
       "type": "rectangle",
       "x": 100,
       "y": 430,
@@ -426,7 +426,7 @@
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": {
         "type": 3
       },
@@ -437,11 +437,11 @@
       "boundElements": [
         {
           "type": "text",
-          "id": "text_pid_out"
+          "id": "text_adjust"
         },
         {
           "type": "arrow",
-          "id": "arrow_dec_to_pid"
+          "id": "arrow_dec_to_adjust"
         }
       ],
       "updated": 1,
@@ -449,7 +449,7 @@
       "locked": false
     },
     {
-      "id": "text_pid_out",
+      "id": "text_adjust",
       "type": "text",
       "x": 110,
       "y": 447,
@@ -464,7 +464,7 @@
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": null,
       "seed": 532085,
       "version": 1,
@@ -474,13 +474,13 @@
       "updated": 1,
       "link": null,
       "locked": false,
-      "text": "调 PID 输出",
+      "text": "Adjust output",
       "fontSize": 20,
       "fontFamily": 4,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "node_pid_out",
-      "originalText": "调 PID 输出",
+      "containerId": "node_adjust",
+      "originalText": "Adjust output",
       "lineHeight": 1.25,
       "autoResize": true
     },
@@ -500,7 +500,7 @@
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": {
         "type": 3
       },
@@ -538,7 +538,7 @@
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": null,
       "seed": 454711,
       "version": 1,
@@ -548,13 +548,13 @@
       "updated": 1,
       "link": null,
       "locked": false,
-      "text": "保持当前输出",
+      "text": "Hold output",
       "fontSize": 20,
       "fontFamily": 4,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "node_hold",
-      "originalText": "保持当前输出",
+      "originalText": "Hold output",
       "lineHeight": 1.25,
       "autoResize": true
     },
@@ -574,7 +574,7 @@
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": null,
       "seed": 73249,
       "version": 1,
@@ -596,12 +596,12 @@
       ],
       "lastCommittedPoint": null,
       "startBinding": {
-        "elementId": "node_read_adc",
+        "elementId": "node_read",
         "focus": 0,
         "gap": 4
       },
       "endBinding": {
-        "elementId": "dec_threshold",
+        "elementId": "dec_range",
         "focus": 0,
         "gap": 4
       },
@@ -610,7 +610,7 @@
       "elbowed": false
     },
     {
-      "id": "arrow_dec_to_pid",
+      "id": "arrow_dec_to_adjust",
       "type": "arrow",
       "x": 160,
       "y": 360,
@@ -625,7 +625,7 @@
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": null,
       "seed": 95120,
       "version": 1,
@@ -652,12 +652,12 @@
       ],
       "lastCommittedPoint": null,
       "startBinding": {
-        "elementId": "dec_threshold",
+        "elementId": "dec_range",
         "focus": 0,
         "gap": 4
       },
       "endBinding": {
-        "elementId": "node_pid_out",
+        "elementId": "node_adjust",
         "focus": 0,
         "gap": 4
       },
@@ -681,7 +681,7 @@
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": null,
       "seed": 445141,
       "version": 1,
@@ -708,7 +708,7 @@
       ],
       "lastCommittedPoint": null,
       "startBinding": {
-        "elementId": "dec_threshold",
+        "elementId": "dec_range",
         "focus": 0,
         "gap": 4
       },
@@ -737,7 +737,7 @@
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": null,
       "seed": 867018,
       "version": 1,
@@ -747,13 +747,13 @@
       "updated": 1,
       "link": null,
       "locked": false,
-      "text": "是",
+      "text": "yes",
       "fontSize": 16,
       "fontFamily": 4,
       "textAlign": "left",
       "verticalAlign": "middle",
-      "containerId": "arrow_dec_to_pid",
-      "originalText": "是",
+      "containerId": "arrow_dec_to_adjust",
+      "originalText": "yes",
       "lineHeight": 1.25,
       "autoResize": true
     },
@@ -773,7 +773,7 @@
       "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "frameId": "frame_pid",
+      "frameId": "frame_process",
       "roundness": null,
       "seed": 129816,
       "version": 1,
@@ -783,13 +783,13 @@
       "updated": 1,
       "link": null,
       "locked": false,
-      "text": "否",
+      "text": "no",
       "fontSize": 16,
       "fontFamily": 4,
       "textAlign": "left",
       "verticalAlign": "middle",
       "containerId": "arrow_dec_to_hold",
-      "originalText": "否",
+      "originalText": "no",
       "lineHeight": 1.25,
       "autoResize": true
     }

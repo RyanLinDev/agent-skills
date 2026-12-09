@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Check an Excalidraw file against the BLDC flowchart spec.
+"""Check an Excalidraw file against the dark flowchart spec.
 
 Usage:
     python lint_excalidraw.py <file.excalidraw|file.md> [--all] [--limit N]
 
 Reads a plain .excalidraw JSON file, or an Obsidian Excalidraw .md that
-embeds the drawing in a ```json block. Prints one line per violation:
-    R2 | node_pchg | fontSize 11.98 | 用 12/16/20/28/36/60
+embeds the drawing in a fenced json block. Prints one line per violation:
+    R2 | node_pchg | fontSize 11.98 | use 12/16/20/28/36/60
 Exit code 0 when clean, 1 when there are violations, 2 when unreadable.
 """
 
@@ -31,24 +31,23 @@ STROKE_WIDTHS = {1, 2, 4, 8}
 SYMBOLS = set("+-*/=<>%()[]{},.:;!?|~^×÷≥≤±·→←↑↓—…，。：；、（）【】《》")
 
 RULE_NAMES = {
-    "R1": "色板",
-    "R2": "字号档位",
-    "R3": "单字文本",
-    "R4": "文本未绑定",
-    "R5": "frame 嵌套",
-    "R6": "箭头未绑定",
-    "R7": "线宽档位",
-    "R8": "文本 roughness",
-    "R9": "填充样式",
-    "R10": "元素无 frame",
+    "R1": "palette",
+    "R2": "font sizes",
+    "R3": "single characters",
+    "R4": "unbound text",
+    "R5": "nested frames",
+    "R6": "unbound arrows",
+    "R7": "stroke widths",
+    "R8": "text roughness",
+    "R9": "fill styles",
+    "R10": "outside frames",
 }
 
 
 def load_elements(path: Path) -> tuple[dict, list[dict]]:
     raw = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".md":
-        blocks = re.findall(r"```json\s*\n(.*?)\n```", raw, re.S)
-        for block in blocks:
+        for block in re.findall(r"```json\s*\n(.*?)\n```", raw, re.S):
             try:
                 data = json.loads(block)
             except json.JSONDecodeError:
@@ -92,58 +91,58 @@ def check(elements: list[dict]) -> list[tuple[str, str, str, str]]:
             fill = (e.get("backgroundColor") or "").lower()
             if etype == "text":
                 if stroke and stroke not in TEXT_COLORS:
-                    out.append(("R1", eid, f"文字色 {stroke}", "用 #e6e6e6/#9a9a9a 或语义 text 色"))
+                    out.append(("R1", eid, f"text color {stroke}", "use #e6e6e6/#9a9a9a or a semantic text color"))
                 if fill not in ("transparent", ""):
-                    out.append(("R1", eid, f"文字带底色 {fill}", "文字元素底色用 transparent"))
+                    out.append(("R1", eid, f"text has a fill {fill}", "text backgroundColor must be transparent"))
             else:
                 allowed = LINE_COLORS if etype in ("arrow", "line") else STROKES
                 if stroke and stroke not in allowed:
-                    out.append(("R1", eid, f"描边色 {stroke}", "用 #2e2e2e 或语义 stroke 色"))
+                    out.append(("R1", eid, f"stroke color {stroke}", "use #2e2e2e or a semantic stroke color"))
                 if fill not in FILLS:
-                    out.append(("R1", eid, f"填充色 {fill}", "用 transparent 或语义 fill 色"))
+                    out.append(("R1", eid, f"fill color {fill}", "use transparent or a semantic fill"))
 
         if etype == "text":
             size = e.get("fontSize", 0)
             if abs(size - round(size)) > 0.05 or round(size) not in FONT_SIZES:
-                out.append(("R2", eid, f"fontSize {size}", "用 12/16/20/28/36/60"))
+                out.append(("R2", eid, f"fontSize {size}", "use 12/16/20/28/36/60"))
 
             text = (e.get("text") or "").strip()
             host = byid.get(e.get("containerId") or "")
             is_branch_label = host is not None and host.get("type") == "arrow"
             if len(text) == 1 and not is_branch_label and not (text.isdigit() or text in SYMBOLS):
-                out.append(("R3", eid, f"单字文本 {text!r}", "与相邻文本合并，保留一个 text"))
+                out.append(("R3", eid, f"single character {text!r}", "merge with neighbouring text"))
 
             if not e.get("containerId") and size > 16 and not is_free(e):
-                out.append(("R4", eid, f"未绑定容器（{text[:12]!r}）", "绑定 containerId，或降为 12/16 注释"))
+                out.append(("R4", eid, f"not bound to a container ({text[:12]!r})", "set containerId or drop to 12/16 notes"))
 
             if e.get("roughness") not in (0, None):
-                out.append(("R8", eid, f"roughness {e.get('roughness')}", "文本统一 roughness 0"))
+                out.append(("R8", eid, f"roughness {e.get('roughness')}", "text must be roughness 0"))
 
         if etype == "arrow" and not is_free(e):
             sb, eb = e.get("startBinding") or {}, e.get("endBinding") or {}
             if not sb.get("elementId") or not eb.get("elementId"):
-                out.append(("R6", eid, "箭头端点未绑定", "补 startBinding/endBinding 并在容器登记"))
+                out.append(("R6", eid, "arrow end not bound", "add startBinding/endBinding and register in both containers"))
 
         if e.get("strokeWidth") not in STROKE_WIDTHS and e.get("strokeWidth") is not None:
-            out.append(("R7", eid, f"strokeWidth {e.get('strokeWidth')}", "用 1/2/4/8"))
+            out.append(("R7", eid, f"strokeWidth {e.get('strokeWidth')}", "use 1/2/4/8"))
 
         if etype in ("rectangle", "diamond", "ellipse") and e.get("fillStyle") not in ("solid", None):
             if role(e) != "hardware":
-                out.append(("R9", eid, f"fillStyle {e.get('fillStyle')}", "用 solid（硬件区标 role=hardware）"))
+                out.append(("R9", eid, f"fillStyle {e.get('fillStyle')}", "use solid (tag hardware regions role=hardware)"))
 
         if etype != "frame" and not e.get("frameId") and role(e) != "outside":
-            out.append(("R10", eid, "不在任何 frame 内", "归入分区，或标 customData.role=outside"))
+            out.append(("R10", eid, "outside every frame", "assign to a section or tag customData.role=outside"))
 
     for frame in frames:
         parents = [f for f in frames if f is not frame and contains(f, frame)]
-        if len(parents) > 1 or (parents and "硬件" not in (frame.get("name") or "")):
-            out.append(("R5", frame.get("id", "?"), f"frame 嵌套 {len(parents)} 层", "拆平；只有硬件区允许 1 层"))
+        if len(parents) > 1 or (parents and "hardware" not in (frame.get("name") or "").lower()):
+            out.append(("R5", frame.get("id", "?"), f"frame nested {len(parents)} deep", "flatten; only hardware regions may nest once"))
 
     return out
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Lint an Excalidraw file against the BLDC flowchart spec.")
+    ap = argparse.ArgumentParser(description="Lint an Excalidraw file against the dark flowchart spec.")
     ap.add_argument("file", type=Path)
     ap.add_argument("--all", action="store_true", help="print every violation")
     ap.add_argument("--limit", type=int, default=20, help="violations per rule (default 20)")
@@ -163,7 +162,7 @@ def main() -> int:
     canvas = (data.get("appState") or {}).get("viewBackgroundColor", "")
     print(f"{args.file.name}: {len(elements)} elements, background {canvas or '(unset)'}")
     if canvas.lower() != BG:
-        print(f"  R0 | appState | viewBackgroundColor {canvas or '(unset)'} | 用 {BG}")
+        print(f"  R0 | appState | viewBackgroundColor {canvas or '(unset)'} | use {BG}")
 
     if not violations:
         print("  clean")
@@ -178,7 +177,7 @@ def main() -> int:
         for _, eid, problem, fix in shown:
             print(f"  {rid} | {eid} | {problem} | {fix}")
         if len(items) > len(shown):
-            print(f"  … 其余 {len(items) - len(shown)} 条用 --all 查看")
+            print(f"  … {len(items) - len(shown)} more with --all")
 
     print("\ntotal", sum(counts.values()), "violations")
     return 1
