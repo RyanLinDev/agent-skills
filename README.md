@@ -8,6 +8,8 @@
 skills/<skill-name>/
   SKILL.md            # 必需，frontmatter: name / description
   references/*.md     # 可选，按需加载的参考文件
+  scripts/*           # 可选，可执行的校验或生成脚本
+  assets/*            # 可选，模板等随技能分发的文件
   icon.png            # 可选，技能图标（部分客户端读取）
 ```
 
@@ -16,6 +18,7 @@ skills/<skill-name>/
 | 技能 | 说明 |
 | --- | --- |
 | `brand-design-systems` | 11 套实测网页设计系统（Vercel / Apple / Linear / Figma / Ramp / Mercury / Wise / OpenAI / Stripe / Notion / Airbnb），按风格契约产出页面 |
+| `excalidraw-flowchart` | 深色 Excalidraw 流程图规范：8 组语义色、frame 分区、字号与线宽档位，附 `lint_excalidraw.py` 校验脚本与骨架模板 |
 
 ## 安装
 
