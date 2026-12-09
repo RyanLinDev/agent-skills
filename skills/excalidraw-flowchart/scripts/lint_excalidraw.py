@@ -41,6 +41,9 @@ RULE_NAMES = {
     "R8": "text roughness",
     "R9": "fill styles",
     "R10": "outside frames",
+    "R11": "node padding",
+    "R12": "cross-frame arrows",
+    "R13": "arrow widths",
 }
 
 
@@ -77,10 +80,20 @@ def contains(outer: dict, inner: dict) -> bool:
     return ix1 >= ox1 and iy1 >= oy1 and ix2 <= ox2 and iy2 <= oy2
 
 
+def estimate_text_width(text: str, size: float) -> float:
+    """Rough advance width: CJK is 1em, latin averages ~0.55em."""
+    return sum(size * (1.0 if ord(ch) > 0x2E80 else 0.55) for ch in text)
+
+
 def check(elements: list[dict]) -> list[tuple[str, str, str, str]]:
     live = [e for e in elements if not e.get("isDeleted")]
     byid = {e.get("id"): e for e in live}
     frames = [e for e in live if e.get("type") == "frame"]
+    text_of = {
+        e.get("containerId"): e
+        for e in live
+        if e.get("type") == "text" and e.get("containerId")
+    }
     out: list[tuple[str, str, str, str]] = []
 
     for e in live:
@@ -122,6 +135,27 @@ def check(elements: list[dict]) -> list[tuple[str, str, str, str]]:
             sb, eb = e.get("startBinding") or {}, e.get("endBinding") or {}
             if not sb.get("elementId") or not eb.get("elementId"):
                 out.append(("R6", eid, "arrow end not bound", "add startBinding/endBinding and register in both containers"))
+            else:
+                src = byid.get(sb["elementId"]) or {}
+                dst = byid.get(eb["elementId"]) or {}
+                if src.get("frameId") != dst.get("frameId"):
+                    if not e.get("elbowed"):
+                        out.append(("R12", eid, "cross-frame arrow has no corner", "set elbowed and bake corner points"))
+                    if e.get("strokeStyle") != "dashed":
+                        out.append(("R12", eid, "cross-frame arrow is solid", "use dashed"))
+                    if not text_of.get(eid):
+                        out.append(("R12", eid, "cross-frame arrow has no label", "bind a text label"))
+
+        if etype in ("rectangle", "ellipse"):
+            label = text_of.get(eid)
+            if label and (label.get("text") or "").strip():
+                tw = max(
+                    estimate_text_width(line, label.get("fontSize", 20))
+                    for line in label["text"].split("\n")
+                )
+                slack = e.get("width", 0) - tw
+                if slack > 100:
+                    out.append(("R11", eid, f"{slack:.0f}px empty width around {label['text'][:16]!r}", "width = text + ~60"))
 
         if e.get("strokeWidth") not in STROKE_WIDTHS and e.get("strokeWidth") is not None:
             out.append(("R7", eid, f"strokeWidth {e.get('strokeWidth')}", "use 1/2/4/8"))
@@ -137,6 +171,10 @@ def check(elements: list[dict]) -> list[tuple[str, str, str, str]]:
         parents = [f for f in frames if f is not frame and contains(f, frame)]
         if len(parents) > 1 or (parents and "hardware" not in (frame.get("name") or "").lower()):
             out.append(("R5", frame.get("id", "?"), f"frame nested {len(parents)} deep", "flatten; only hardware regions may nest once"))
+
+    heavy = [e for e in live if e.get("type") == "arrow" and e.get("strokeWidth") == 8]
+    for e in heavy[1:]:
+        out.append(("R13", e["id"], "second 8px arrow", "keep one emphasis chain or drop to 4px"))
 
     return out
 

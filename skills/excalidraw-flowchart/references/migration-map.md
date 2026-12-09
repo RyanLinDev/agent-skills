@@ -42,5 +42,7 @@ Text elements: change only `strokeColor`, set `backgroundColor` to `transparent`
 3. **Bind arrows.** For each unbound arrow, pick the nearest start and end container by geometry, write `startBinding` / `endBinding`, and register the arrow in both containers' `boundElements`.
 4. **Assign frames.** Elements without `frameId` go to the frame they sit in; genuinely cross-cutting notes get a `Legend` or `Notes` frame.
 5. **Snap type sizes.** 11.98→12, 19.97→20, 28.99→28, 58.79→60; drop anything outside 12/16/20/28/36/60.
-6. **Snap widths.** 0.5→1, 3→4; otherwise nearest of 1/2/4/8.
+6. **Snap widths.** 0.5→1, 3→4; otherwise nearest of 1/2/4/8. Collapse 8 to 4 unless it is the one emphasis chain — a 4px main chain with 2px branches reads better than 8px everywhere.
 7. **Text roughness.** Set `roughness: 0` on every text element; roughness has no visual effect on text and only adds lint noise.
+8. **Tighten nodes.** Recompute every rectangle and ellipse as text width + 60. Legacy diagrams reuse one 220-wide box for labels that need 100; the linter flags anything over 100px of slack (R11).
+9. **Route cross-frame arrows.** Any arrow whose ends sit in different frames becomes elbowed, dashed, and labelled (R12). Bake the corners into `points`, run the horizontal leg in the gap between frames, and keep the label on that leg.
