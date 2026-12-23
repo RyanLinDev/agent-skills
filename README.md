@@ -19,6 +19,7 @@ skills/<skill-name>/
 | --- | --- |
 | `brand-design-systems` | 11 套实测网页设计系统（Vercel / Apple / Linear / Figma / Ramp / Mercury / Wise / OpenAI / Stripe / Notion / Airbnb），按风格契约产出页面 |
 | `excalidraw-flowchart` | 通用深色 Excalidraw 流程图规范（状态机 / 流水线 / 系统框图）：8 组语义色、frame 分区、节点按文字收紧、4px 主线 / 2px 分支、跨 frame 拐角箭头，附 R0–R13 `lint_excalidraw.py` 校验脚本与骨架模板 |
+| `jlceda-cli` | 嘉立创EDA专业版 CLI 驱动与原理图/PCB 自动化：Source/画布接口规则、增量编辑防乱规则（防叠线/标签叠字/残线）、网表 + DRC + 渲染图三重验收、网表/BOM/Gerber/STEP 导出 |
 
 ## 安装
 
